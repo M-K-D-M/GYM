@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Forja · Administración de gimnasios",
+  "short_name": "Forja",
+  "description": "Administra miembros, membresías y asistencias de tu gimnasio.",
+  "lang": "es-MX",
+  "start_url": "/panel",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101211",
+  "theme_color": "#101211",
+  "icons": [
+    { "src": "/icons/forja-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/forja-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/forja.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

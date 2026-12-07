@@ -1,0 +1,12 @@
+@extends('layouts.app')
+@section('title','Empleados')
+@section('section','Empleados')
+@section('content')
+<header class="page-head"><div><div class="eyebrow">EQUIPO DEL GIMNASIO</div><h1>Empleados</h1><p>Administra entrenadores, personal de limpieza y sus asignaciones.</p></div><div class="row-actions"><a class="button" href="{{ route('employees.create', ['type' => 'cleaning']) }}">＋ Personal de limpieza</a><a class="button button-primary" href="{{ route('employees.create', ['type' => 'trainer']) }}">＋ Entrenador</a></div></header>
+
+<section class="panel"><div class="panel-head"><h2>Entrenadores</h2><span class="pill pill-green">{{ $trainers->count() }}</span></div>
+@if($trainers->isEmpty())<div class="empty">Todavía no hay entrenadores registrados.</div>@else<div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Especialidad</th><th>Miembros VIP asignados</th><th></th></tr></thead><tbody>@foreach($trainers as $employee)<tr><td><strong>{{ $employee->name }}</strong></td><td>{{ $employee->phone ?: '—' }}</td><td>{{ $employee->specialty }}</td><td>{{ $employee->assigned_members_count }}</td><td><div class="row-actions"><a class="button button-small" href="{{ route('employees.edit',$employee) }}">Editar</a><form method="post" action="{{ route('employees.destroy',$employee) }}">@csrf @method('DELETE')<button class="button button-small button-danger">Eliminar</button></form></div></td></tr>@endforeach</tbody></table></div>@endif</section>
+
+<section class="panel"><div class="panel-head"><h2>Personal de limpieza</h2><span class="pill pill-green">{{ $cleaningStaff->count() }}</span></div>
+@if($cleaningStaff->isEmpty())<div class="empty">Todavía no hay personal de limpieza registrado.</div>@else<div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Área o tarea asignada</th><th></th></tr></thead><tbody>@foreach($cleaningStaff as $employee)<tr><td><strong>{{ $employee->name }}</strong></td><td>{{ $employee->phone ?: '—' }}</td><td>{{ $employee->assignment ?: 'Sin asignar' }}</td><td><div class="row-actions"><a class="button button-small" href="{{ route('employees.edit',$employee) }}">Editar</a><form method="post" action="{{ route('employees.destroy',$employee) }}">@csrf @method('DELETE')<button class="button button-small button-danger">Eliminar</button></form></div></td></tr>@endforeach</tbody></table></div>@endif</section>
+@endsection

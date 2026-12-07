@@ -1,0 +1,25 @@
+.routine-details {
+    margin: 0 0 14px;
+}
+
+.routine-details > summary {
+    display: inline-flex;
+    cursor: pointer;
+    list-style: none;
+}
+
+.routine-details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.routine-details[open] > summary {
+    margin-bottom: 8px;
+}
+
+.routine-exercises {
+    display: grid;
+    gap: 7px;
+    margin: 8px 0 0;
+    padding-left: 22px;
+    color: var(--muted);
+}

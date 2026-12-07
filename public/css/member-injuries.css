@@ -1,0 +1,8 @@
+.injuries-dialog{width:min(560px,calc(100vw - 32px));max-height:80vh;margin:auto;padding:24px;border:1px solid #354039;border-radius:18px;background:#171d19;color:#eef2ed;box-shadow:0 24px 80px #0008}
+.injuries-dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}
+.injuries-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.injuries-dialog-head h2{margin:8px 0 0;font-size:1.2rem}
+.injuries-dialog-text{margin:24px 0 4px;min-height:64px;white-space:pre-wrap;overflow-wrap:anywhere;color:#d5ddd6;line-height:1.65}
+.row-actions{flex-wrap:wrap}
+.future-attendance{margin-top:20px}
+.future-attendance p{max-width:680px;color:#aeb9b0;line-height:1.6}
