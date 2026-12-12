@@ -80,6 +80,23 @@
     margin: 0;
     color: var(--green);
     font-size: 12px;
+    display: none;
+}
+
+.push-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.push-controls form {
+    margin: 0;
+}
+
+.push-status:not(:empty) {
+    display: block;
 }
 
 .push-status-error {

@@ -1,23 +1,27 @@
-importScripts('https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js');
 importScripts('/firebase-config.js');
 
-const CACHE = 'forja-pwa-v2';
+const CACHE = 'forja-pwa-v3';
 const SHELL = ['/offline.html', '/icons/forja.svg', '/icons/forja-192.png', '/icons/forja-512.png', '/manifest.webmanifest'];
 
 if (self.FORJA_FIREBASE_CONFIG?.apiKey && !self.FORJA_FIREBASE_CONFIG.apiKey.startsWith('REEMPLAZAR_')) {
-    firebase.initializeApp(self.FORJA_FIREBASE_CONFIG);
-    const messaging = firebase.messaging();
-    messaging.onBackgroundMessage((payload) => {
-        const data = payload.data || {};
-        self.registration.showNotification(data.title || 'Aviso de Forja', {
-            body: data.body || '',
-            icon: data.icon || '/icons/forja-192.png',
-            badge: '/icons/forja-192.png',
-            tag: data.tag || 'forja-push',
-            data: { url: data.url || '/panel' },
+    try {
+        importScripts('https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js');
+        importScripts('https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js');
+        firebase.initializeApp(self.FORJA_FIREBASE_CONFIG);
+        const messaging = firebase.messaging();
+        messaging.onBackgroundMessage((payload) => {
+            const data = payload.data || {};
+            self.registration.showNotification(data.title || 'Aviso de Forja', {
+                body: data.body || '',
+                icon: data.icon || '/icons/forja-192.png',
+                badge: '/icons/forja-192.png',
+                tag: data.tag || 'forja-push',
+                data: { url: data.url || '/panel' },
+            });
         });
-    });
+    } catch (error) {
+        console.warn('Firebase Messaging no se pudo iniciar en el service worker.', error);
+    }
 }
 
 self.addEventListener('install', (event) => {

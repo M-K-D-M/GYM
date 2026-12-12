@@ -47,7 +47,6 @@ Route::middleware(['auth', 'subscription.selected'])->group(function () {
     Route::post('/notificaciones/{notification}/leida', [NotificationController::class, 'markRead'])->name('notifications.read');
     Route::post('/notificaciones/dispositivos', [PushDeviceController::class, 'store'])->name('notifications.devices.store');
     Route::delete('/notificaciones/dispositivos', [PushDeviceController::class, 'destroy'])->name('notifications.devices.destroy');
-    Route::post('/notificaciones/probar-push', [PushDeviceController::class, 'test'])->name('notifications.push.test');
     Route::get('/suscripcion', [DashboardController::class, 'subscription'])->name('subscription');
     Route::get('/asistencia/registrar', [DashboardController::class, 'checkInForm'])->name('check-ins.create');
     Route::post('/asistencia', [DashboardController::class, 'checkIn'])->name('check-ins.store');

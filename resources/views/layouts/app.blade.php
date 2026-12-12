@@ -18,6 +18,10 @@
     <link rel="stylesheet" href="{{ asset('css/appointments.css') }}">
     <link rel="stylesheet" href="{{ asset('css/routines.css') }}">
     <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
+    @if(request()->routeIs('dashboard'))
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.css">
+        <link rel="stylesheet" href="{{ asset('css/driver-tour.css') }}">
+    @endif
 </head>
 <body @if($businessProfile) style="background: {{ $businessBackground }} fixed" @endif>
 <div class="shell">
@@ -26,7 +30,7 @@
         @auth
         <div class="gym-card"><small>ESPACIO DE TRABAJO</small><strong>{{ auth()->user()->gym?->name ?? 'Gimnasio' }}</strong><span>● {{ config('subscription_plans.'.auth()->user()->gym?->subscription_plan.'.name', 'Selecciona un plan') }}</span></div>
         <div class="nav-label">GESTIÓN</div>
-        <nav class="nav">
+        <nav class="nav" data-tour="navigation">
             <a class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i>⌂</i>Inicio</a>
             <a class="{{ request()->routeIs('business.profile.*') ? 'active' : '' }}" href="{{ route('business.profile.edit') }}"><i>✦</i>Mi negocio</a>
             <a class="{{ request()->routeIs('members.*') ? 'active' : '' }}" href="{{ route('members.index') }}"><i>♙</i>Miembros</a>
@@ -53,7 +57,13 @@
 </div>
 <script src="{{ asset('js/pwa.js') }}" defer></script>
 <script src="{{ asset('js/confirm-changes.js') }}" defer></script>
+@auth
 <script src="{{ asset('firebase-config.js') }}"></script>
-@auth<script type="module" src="{{ asset('js/firebase-push.js') }}"></script>@endauth
+<script type="module" src="{{ asset('js/firebase-push.js') }}"></script>
+@endauth
+@if(request()->routeIs('dashboard'))
+<script src="https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.js.iife.js" defer></script>
+<script src="{{ asset('js/driver-tour.js') }}" defer></script>
+@endif
 </body>
 </html>

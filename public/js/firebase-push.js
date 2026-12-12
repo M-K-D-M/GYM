@@ -6,6 +6,7 @@ const enableButton = document.querySelector('[data-enable-push]');
 const disableButton = document.querySelector('[data-disable-push]');
 const status = document.querySelector('[data-push-status]');
 const registrationData = enableButton?.parentElement?.dataset;
+let foregroundListenerAttached = false;
 
 const setStatus = (message, isError = false) => {
     if (!status) return;
@@ -18,6 +19,22 @@ const configured = () => config
         .every((key) => config[key] && !config[key].startsWith('REEMPLAZAR_'));
 
 const app = () => getApps().length ? getApp() : initializeApp(config);
+
+const attachForegroundListener = (messaging) => {
+    if (foregroundListenerAttached) return;
+    foregroundListenerAttached = true;
+    onMessage(messaging, async (payload) => {
+        const data = payload.data || {};
+        const registration = await navigator.serviceWorker.ready;
+        await registration.showNotification(data.title || 'Aviso de Forja', {
+            body: data.body || '',
+            icon: data.icon || '/icons/forja-192.png',
+            badge: '/icons/forja-192.png',
+            tag: data.tag || 'forja-push',
+            data: { url: data.url || '/panel' },
+        });
+    });
+};
 
 const sendToken = async (url, method, token) => {
     const response = await fetch(url, {
@@ -33,6 +50,10 @@ const sendToken = async (url, method, token) => {
     if (!response.ok) throw new Error(result.message || 'No se pudo guardar el dispositivo.');
     return result;
 };
+
+if (configured() && 'Notification' in window && Notification.permission === 'granted') {
+    attachForegroundListener(getMessaging(app()));
+}
 
 if (enableButton && disableButton && registrationData) {
     enableButton.addEventListener('click', async () => {
@@ -52,17 +73,7 @@ if (enableButton && disableButton && registrationData) {
             localStorage.setItem('forja-fcm-token', token);
             setStatus('Notificaciones push activadas en este dispositivo.');
 
-            onMessage(messaging, async (payload) => {
-                const data = payload.data || {};
-                const registration = await navigator.serviceWorker.ready;
-                await registration.showNotification(data.title || 'Aviso de Forja', {
-                    body: data.body || '',
-                    icon: data.icon || '/icons/forja-192.png',
-                    badge: '/icons/forja-192.png',
-                    tag: data.tag || 'forja-push',
-                    data: { url: data.url || '/panel' },
-                });
-            });
+            attachForegroundListener(messaging);
         } catch (error) {
             setStatus(error.message || 'No se pudieron activar las notificaciones.', true);
         } finally {

@@ -23,6 +23,18 @@ php artisan serve
 
 Abre `http://127.0.0.1:8000` y registra un gimnasio desde la pantalla inicial. Los pagos se muestran como periodo de prueba y todavía no se procesan.
 
+## Notificaciones push con Firebase
+
+El historial de avisos permanece en MySQL. Firebase Cloud Messaging envía avisos de pago pendiente al crear una cita y de membresía próxima a vencer cuando se abre el panel. Para recibirlos con la app cerrada, el navegador debe haber registrado el dispositivo y el servidor Laravel debe seguir encendido y ser accesible por HTTPS desde Internet. `localhost` sirve solo para probar en el mismo equipo.
+
+1. Crea un proyecto Firebase, agrega una aplicación **Web** y copia su configuración en `public/firebase-config.js`; incluye la clave pública VAPID que se genera en Firebase Console, en **Configuración del proyecto → Cloud Messaging → Web Push certificates**.
+2. En Google Cloud/Firebase, habilita Firebase Cloud Messaging API y crea una cuenta de servicio con permiso para enviar mensajes FCM. Descarga su JSON y guárdalo en `storage/app/firebase-service-account.json`. Ese archivo está excluido de Git: no lo publiques ni lo compartas.
+3. En `.env`, completa `FIREBASE_PROJECT_ID`. Si guardaste el JSON en otra ruta, indica esa ruta en `FIREBASE_CREDENTIALS`.
+4. Ejecuta `php artisan config:clear` y `php artisan migrate`; reinicia Laravel y vuelve a cargar el panel.
+5. En el panel, pulsa **Activar notificaciones push** y acepta el permiso. Para comprobar un aviso real, registra una cita: Forja la guarda con pago pendiente y envía el aviso a los dispositivos registrados.
+
+Cada navegador/dispositivo se registra por separado. Usa **Desactivar en este dispositivo** para quitarlo. La configuración pública de Firebase puede estar en JavaScript cliente, pero la cuenta de servicio y su clave privada deben quedarse en `storage/` o en el gestor de secretos del servidor. La recepción mediante Firebase Web Messaging se orienta a los navegadores compatibles; para notificaciones en iPhone/Safari como PWA se requiere adaptar la recepción a Web Push estándar.
+
 ## Primera versión
 
 - Registro e inicio/cierre de sesión para dueños.

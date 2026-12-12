@@ -1,0 +1,44 @@
+.driver-popover.forja-tour-popover {
+    max-width: 330px;
+    border: 1px solid #39483c;
+    border-radius: 12px;
+    background: #171e19;
+    color: #e8efe9;
+    box-shadow: 0 18px 55px rgb(0 0 0 / 42%);
+}
+
+.driver-popover.forja-tour-popover .driver-popover-title {
+    color: #d8f5b5;
+    font-size: 15px;
+}
+
+.driver-popover.forja-tour-popover .driver-popover-description {
+    color: #c1ccc4;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.driver-popover.forja-tour-popover .driver-popover-progress-text {
+    color: #9ca99f;
+    font-size: 11px;
+}
+
+.driver-popover.forja-tour-popover button {
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+.driver-popover.forja-tour-popover .driver-popover-next-btn,
+.driver-popover.forja-tour-popover .driver-popover-done-btn {
+    border-color: var(--green);
+    background: var(--green);
+    color: #15200f;
+    text-shadow: none;
+}
+
+.driver-popover.forja-tour-popover .driver-popover-prev-btn {
+    border-color: #3a463e;
+    background: #202922;
+    color: #e8efe9;
+    text-shadow: none;
+}

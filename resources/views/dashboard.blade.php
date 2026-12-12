@@ -2,27 +2,23 @@
 @section('title', 'Inicio')
 @section('section', 'Inicio')
 @section('content')
-<header class="page-head">
+<header class="page-head" data-tour="welcome">
     <div>
         <div class="eyebrow">RESUMEN DEL GIMNASIO</div>
         <h1>Hola, {{ str($gym->users()->first()?->name ?? 'equipo')->before(' ') }} 👋</h1>
         <p>Así va la operación de {{ $gym->name }}.</p>
     </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap" data-push-registration-url="{{ route('notifications.devices.store') }}" data-push-removal-url="{{ route('notifications.devices.destroy') }}">
-        <div style="display: none !important;">
-            <button class="button" type="button" data-enable-push>Activar notificaciones push</button>
-            <button class="button" type="button" data-disable-push>Desactivar en este dispositivo</button>
-            <form method="post" action="{{ route('notifications.push.test') }}">
-                @csrf
-                <button class="button" type="submit">Probar notificación Firebase</button>
-            </form>
-        </div>
+    <div class="push-controls" data-push-registration-url="{{ route('notifications.devices.store') }}" data-push-removal-url="{{ route('notifications.devices.destroy') }}">
+        <button class="button" type="button" data-start-forja-tour>Guía rápida</button>
+        <button class="button" type="button" data-enable-push>Activar notificaciones push</button>
+        <button class="button" type="button" data-disable-push>Desactivar en este dispositivo</button>
+        <a class="button" href="{{ route('appointments.create') }}">＋ Registrar cita</a>
         <a class="button button-primary" href="{{ route('members.create') }}">＋ Registrar miembro</a>
     </div>
-    <p class="push-status" data-push-status role="status" aria-live="polite" style="display: none !important;"></p>
+    <p class="push-status" data-push-status role="status" aria-live="polite"></p>
 </header>
 
-<div class="stats"><article class="stat"><span>Miembros registrados</span><strong>{{ $memberCount }}</strong><small>en tu gimnasio</small></article><article class="stat"><span>Membresías activas</span><strong>{{ $activeCount }}</strong><small>con vigencia al día</small></article><article class="stat"><span>Vencen pronto</span><strong>{{ $expiringCount }}</strong><small>durante los próximos 7 días</small></article><article class="stat"><span>Asistencias de hoy</span><strong>{{ $checkInCount }}</strong><small>entradas registradas</small></article></div>
+<div class="stats" data-tour="summary"><article class="stat"><span>Miembros registrados</span><strong>{{ $memberCount }}</strong><small>en tu gimnasio</small></article><article class="stat"><span>Membresías activas</span><strong>{{ $activeCount }}</strong><small>con vigencia al día</small></article><article class="stat"><span>Vencen pronto</span><strong>{{ $expiringCount }}</strong><small>durante los próximos 7 días</small></article><article class="stat"><span>Asistencias de hoy</span><strong>{{ $checkInCount }}</strong><small>entradas registradas</small></article></div>
 
 <div class="dashboard-grid">
     <div class="stack">
@@ -39,7 +35,7 @@
         <section class="panel"><div class="panel-head"><h2>Accesos rápidos</h2></div><div class="quick-grid"><a href="{{ route('members.create') }}"><b>＋</b>Registrar miembro</a><a href="{{ route('employees.index') }}"><b>♧</b>Gestionar empleados</a><a href="{{ route('plans.create') }}"><b>◇</b>Crear membresía</a><a href="{{ route('routines.create') }}"><b>↗</b>Crear rutina</a><a href="{{ route('check-ins.create') }}"><b>◷</b>Registrar asistencia</a></div></section>
     </div>
     <div class="stack">
-        <section class="panel"><div class="panel-head"><h2>Citas de hoy</h2><a href="{{ route('appointments.index') }}">Ver todas →</a></div>
+        <section class="panel" data-tour="today-appointments"><div class="panel-head"><h2>Citas de hoy</h2><a href="{{ route('appointments.index') }}">Ver todas →</a></div>
             @forelse($todayAppointments as $appointment)
                 <div class="plan-line"><span><strong>{{ $appointment->starts_at->format('H:i') }}–{{ $appointment->ends_at->format('H:i') }} · {{ $appointment->member->name }}</strong><small>{{ $appointment->services->pluck('name')->implode(', ') }}</small></span><strong>${{ number_format($appointment->total_cost,2) }}</strong></div>
             @empty
