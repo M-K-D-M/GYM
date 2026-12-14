@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Railway terminates HTTPS at its proxy. Trust forwarded headers so Laravel
+        // builds secure URLs for forms, redirects, and Firebase callbacks.
+        $middleware->trustProxies(at: '*');
         $middleware->alias([
             'subscription.selected' => EnsureSubscriptionSelected::class,
             'gym.owner' => EnsureGymOwner::class,

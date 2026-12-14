@@ -64,5 +64,5 @@
 
     <div class="business-setup-actions"><a class="button" href="{{ route('subscription.choose') }}">Configurar después</a><button class="button button-primary">Guardar y continuar a mi plan →</button></div>
 </form>
-<script src="{{ asset('js/business-setup.js') }}" defer></script>
+<script src="/js/business-setup.js?v=5" defer></script>
 @endsection

@@ -6,22 +6,22 @@
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#101211">
-    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <link rel="icon" href="{{ asset('icons/forja.svg') }}" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="{{ asset('icons/forja-192.png') }}">
+    <link rel="manifest" href="/manifest.webmanifest?v=5">
+    <link rel="icon" href="/icons/forja.svg?v=5" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/forja-192.png?v=5">
     <title>@yield('title', 'Panel') · {{ $businessProfile?->name ?? 'Forja' }}</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/subscription.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/business-setup.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/business-summary.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/member-injuries.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/appointments.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/routines.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/client-portal.css') }}">
+    <link rel="stylesheet" href="/css/app.css?v=5">
+    <link rel="stylesheet" href="/css/subscription.css?v=5">
+    <link rel="stylesheet" href="/css/business-setup.css?v=5">
+    <link rel="stylesheet" href="/css/business-summary.css?v=5">
+    <link rel="stylesheet" href="/css/member-injuries.css?v=5">
+    <link rel="stylesheet" href="/css/appointments.css?v=5">
+    <link rel="stylesheet" href="/css/routines.css?v=5">
+    <link rel="stylesheet" href="/css/notifications.css?v=5">
+    <link rel="stylesheet" href="/css/client-portal.css?v=5">
     @if(request()->routeIs('dashboard'))
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.css">
-        <link rel="stylesheet" href="{{ asset('css/driver-tour.css') }}">
+        <link rel="stylesheet" href="/css/driver-tour.css?v=5">
     @endif
 </head>
 <body @if($businessProfile) style="background: {{ $businessBackground }} fixed" @endif>
@@ -73,15 +73,15 @@
         @yield('content')
     </main>
 </div>
-<script src="{{ asset('js/pwa.js') }}" defer></script>
-<script src="{{ asset('js/confirm-changes.js') }}" defer></script>
+<script src="/js/pwa.js?v=5" defer></script>
+<script src="/js/confirm-changes.js?v=5" defer></script>
 @auth
-<script src="{{ asset('firebase-config.js') }}"></script>
-<script type="module" src="{{ asset('js/firebase-push.js') }}"></script>
+<script src="/firebase-config.js?v=5"></script>
+<script type="module" src="/js/firebase-push.js?v=5"></script>
 @endauth
 @if(request()->routeIs('dashboard'))
 <script src="https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.js.iife.js" defer></script>
-<script src="{{ asset('js/driver-tour.js') }}" defer></script>
+<script src="/js/driver-tour.js?v=5" defer></script>
 @endif
 </body>
 </html>

@@ -18,7 +18,7 @@ class RoleTabsAndClientPortalTest extends TestCase
     {
         $this->get(route('login'))
             ->assertOk()->assertSee('data-auth-tab="owner"', false)->assertSee('data-auth-tab="client"', false)
-            ->assertSee('login-owner')->assertSee('login-client');
+            ->assertSee('login-owner')->assertSee('login-client')->assertSee('href="/css/app.css?v=5"', false);
 
         $this->get(route('register'))
             ->assertOk()->assertSee('data-auth-tab="owner"', false)->assertSee('data-auth-tab="client"', false)

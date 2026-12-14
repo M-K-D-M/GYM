@@ -18,5 +18,5 @@
         </div>
     </section>
 </div>
-<script src="{{ asset('js/auth-tabs.js') }}" defer></script>
+<script src="/js/auth-tabs.js?v=5" defer></script>
 @endsection

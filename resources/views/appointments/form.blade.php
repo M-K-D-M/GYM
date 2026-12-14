@@ -26,5 +26,5 @@
     @if(empty($services))<p class="form-note">Primero agrega servicios y sus precios en Mi negocio.</p>@endif
     <div class="form-actions"><a class="button" href="{{ route('appointments.index') }}">Cancelar</a><button class="button button-primary" data-appointment-pay disabled>Pagar</button></div>
 </form></section>
-<script src="{{ asset('js/appointments.js') }}" defer></script>
+<script src="/js/appointments.js?v=5" defer></script>
 @endsection

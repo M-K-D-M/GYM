@@ -29,5 +29,5 @@
         <div class="form-actions"><a class="button" href="{{ route('routines.index') }}">Cancelar</a><button class="button button-primary">Guardar rutina</button></div>
     </form>
 </section>
-<script src="{{ asset('js/routines.js') }}" defer></script>
+<script src="/js/routines.js?v=5" defer></script>
 @endsection

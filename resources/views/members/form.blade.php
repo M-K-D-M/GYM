@@ -14,5 +14,5 @@
 <label class="field-wide">Lesiones<textarea name="injuries" rows="4" maxlength="5000" placeholder="Describe las lesiones que el entrenador debe considerar">{{ old('injuries',$member->injuries) }}</textarea></label>
 </div><div class="form-actions"><a class="button" href="{{ route('members.index') }}">Cancelar</a><button class="button button-primary">{{ $member->exists ? 'Guardar cambios' : 'Registrar miembro' }}</button></div>
 </form></section>
-<script src="{{ asset('js/member-form.js') }}" defer></script>
+<script src="/js/member-form.js?v=5" defer></script>
 @endsection

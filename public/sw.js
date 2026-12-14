@@ -1,6 +1,6 @@
 importScripts('/firebase-config.js');
 
-const CACHE = 'forja-pwa-v4';
+const CACHE = 'forja-pwa-v5';
 const SHELL = ['/offline.html', '/icons/forja.svg', '/icons/forja-192.png', '/icons/forja-512.png', '/manifest.webmanifest'];
 
 if (self.FORJA_FIREBASE_CONFIG?.apiKey && !self.FORJA_FIREBASE_CONFIG.apiKey.startsWith('REEMPLAZAR_')) {

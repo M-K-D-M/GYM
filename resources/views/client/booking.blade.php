@@ -15,5 +15,5 @@
     <p class="form-note">La cita queda agendada al instante. El pago se realiza directamente con el gimnasio.</p>
     <div class="form-actions"><a class="button" href="{{ route('client.dashboard') }}">Volver</a><button class="button button-primary" @disabled(empty($services))>Confirmar cita</button></div>
 </form></section>
-<script src="{{ asset('js/client-availability.js') }}" defer></script>
+<script src="/js/client-availability.js?v=5" defer></script>
 @endsection
