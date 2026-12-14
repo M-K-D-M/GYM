@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="/css/appointments.css?v=5">
     <link rel="stylesheet" href="/css/routines.css?v=5">
     <link rel="stylesheet" href="/css/notifications.css?v=5">
-    <link rel="stylesheet" href="/css/client-portal.css?v=5">
+    <link rel="stylesheet" href="/css/client-portal.css?v=6">
     @if(request()->routeIs('dashboard'))
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.css">
         <link rel="stylesheet" href="/css/driver-tour.css?v=5">
@@ -65,7 +65,7 @@
         <div class="topbar"><div>{{ auth()->user()->gym?->name }} <span>/ @yield('section', 'Mi cuenta')</span></div><div class="client-topbar-actions"><time>{{ now()->locale('es_MX')->translatedFormat('l, j \d\e F \d\e Y') }}</time><form class="topbar-logout" method="post" action="{{ route('logout') }}">@csrf<button class="button button-small">Cerrar sesión</button></form></div></div>
         @else
         @php($unreadNotificationCount = $businessProfile?->notifications()->whereNull('read_at')->count() ?? 0)
-        <div class="topbar"><div>{{ auth()->user()->gym?->name }} <span>/ @yield('section', 'Inicio')</span></div><div class="topbar-actions"><a class="topbar-notifications" href="{{ route('notifications.index') }}" aria-label="Notificaciones" data-notification-count-url="{{ route('notifications.unread-count') }}">🔔 Notificaciones <span class="notification-badge" data-notification-count @if($unreadNotificationCount === 0) hidden @endif>{{ $unreadNotificationCount }}</span></a><time>{{ now()->locale('es_MX')->translatedFormat('l, j \d\e F \d\e Y') }}</time></div></div>
+        <div class="topbar"><div>{{ auth()->user()->gym?->name }} <span>/ @yield('section', 'Inicio')</span></div><div class="topbar-actions"><a class="topbar-notifications" href="{{ route('notifications.index') }}" aria-label="Notificaciones" data-notification-count-url="{{ route('notifications.unread-count') }}">🔔 Notificaciones <span class="notification-badge" data-notification-count @if($unreadNotificationCount === 0) hidden @endif>{{ $unreadNotificationCount }}</span></a><form class="topbar-logout" method="post" action="{{ route('logout') }}">@csrf<button class="button button-small">Cerrar sesión</button></form><time>{{ now()->locale('es_MX')->translatedFormat('l, j \d\e F \d\e Y') }}</time></div></div>
         @endif
         @endauth
         @if (session('status'))<div class="flash">{{ session('status') }}</div>@endif
