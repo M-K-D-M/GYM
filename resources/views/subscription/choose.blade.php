@@ -2,6 +2,7 @@
 @section('title', 'Planes')
 @section('content')
 <header class="page-head pricing-heading"><div><div class="eyebrow">PLANES PARA {{ mb_strtoupper($gym->name) }}</div><h1>Elige cómo quieres crecer</h1><p>Compara capacidad y herramientas. El plan se cobra por gimnasio.</p></div><div class="annual-callout"><strong>Pago anual</strong><span>12 meses con <b>15% de descuento</b></span></div></header>
+<div class="flash">Elegir un plan es necesario para continuar. Este prototipo guarda la selección, pero no procesa ni verifica pagos.</div>
 <div class="pricing-grid">
     @foreach($plans as $key => $plan)
         @php

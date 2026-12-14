@@ -46,7 +46,7 @@ class SubscriptionAndTenantTest extends TestCase
         $owner = $this->ownerFor('fitness-test', 'pending_selection');
         $this->actingAs($owner)
             ->post(route('subscription.select'), ['plan' => 'fitness', 'billing_period' => 'annual'])
-            ->assertRedirect(route('subscription'));
+            ->assertRedirect(route('business.profile.edit'));
 
         $owner->gym->refresh();
         $this->assertSame('fitness', $owner->gym->subscription_plan);
@@ -69,7 +69,7 @@ class SubscriptionAndTenantTest extends TestCase
         foreach ($prices as $key => [$monthly, $annual]) {
             foreach (['monthly' => $monthly, 'annual' => $annual] as $period => $expected) {
                 $this->post(route('subscription.select'), ['plan' => $key, 'billing_period' => $period])
-                    ->assertRedirect(route('subscription'));
+                    ->assertRedirect(route('business.profile.edit'));
                 $owner->gym->refresh();
                 $this->assertSame($key, $owner->gym->subscription_plan);
                 $this->assertSame($period, $owner->gym->billing_period);

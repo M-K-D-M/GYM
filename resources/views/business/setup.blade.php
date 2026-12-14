@@ -53,6 +53,15 @@
         </div>
     </section>
 
+    <section class="panel business-setup-section">
+        <div class="setup-section-heading"><span>04</span><div><h2>Puntos y beneficios</h2><p>Los miembros suman puntos cada vez que registran su asistencia.</p></div></div>
+        <div class="form-grid">
+            <label>Puntos por visita<input type="number" name="points_per_visit" value="{{ old('points_per_visit', $gym->points_per_visit ?? 1) }}" min="1" max="100" required></label>
+            <label>Puntos para obtener un beneficio<input type="number" name="reward_points_threshold" value="{{ old('reward_points_threshold', $gym->reward_points_threshold ?? 10) }}" min="1" max="10000" required></label>
+            <label class="field-wide">Beneficio que se muestra a los miembros<input name="reward_description" value="{{ old('reward_description', $gym->reward_description ?? 'Beneficio especial del gimnasio') }}" maxlength="160" required></label>
+        </div>
+    </section>
+
     <div class="business-setup-actions"><a class="button" href="{{ route('subscription.choose') }}">Configurar después</a><button class="button button-primary">Guardar y continuar a mi plan →</button></div>
 </form>
 <script src="{{ asset('js/business-setup.js') }}" defer></script>

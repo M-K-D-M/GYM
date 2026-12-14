@@ -7,7 +7,7 @@
     @if($appointments->isEmpty())
         <div class="empty">Todavía no hay citas registradas. <a href="{{ route('appointments.create') }}">Agendar la primera →</a></div>
     @else
-        <div class="table-wrap"><table><thead><tr><th>Fecha y horario</th><th>Miembro</th><th>Servicios</th><th>Duración total</th><th>Costo total</th><th>Pago</th><th></th></tr></thead><tbody>
+        <div class="table-wrap"><table><thead><tr><th>Fecha y horario</th><th>Miembro</th><th>Servicios</th><th>Entrenador</th><th>Duración total</th><th>Costo total</th><th>Pago</th><th>Estado</th><th></th></tr></thead><tbody>
             @foreach($appointments as $appointment)
                 <tr>
                     <td>{{ $appointment->starts_at->format('d/m/Y') }}<small class="appointment-time">{{ $appointment->starts_at->format('H:i') }}–{{ $appointment->ends_at->format('H:i') }}</small></td>
@@ -20,9 +20,11 @@
                             @php($serviceCursor = $serviceEnd)
                         @endforeach
                     </ul></td>
+                    <td>{{ $appointment->employee?->name ?? '—' }}</td>
                     <td>{{ $appointment->services->sum('duration_minutes') }} min</td>
                     <td>${{ number_format($appointment->total_cost,2) }}</td>
                     <td><span class="pill">{{ $appointment->payment_status === 'paid' ? 'Pagado' : 'Pendiente' }}</span></td>
+                    <td><span class="pill {{ $appointment->status === 'attended' ? 'pill-green' : ($appointment->status === 'cancelled' ? 'pill-red' : '') }}">{{ $appointment->status === 'attended' ? 'Atendida' : ($appointment->status === 'cancelled' ? 'Cancelada' : 'Agendada') }}</span>@if($appointment->status === 'scheduled')<form method="post" action="{{ route('appointments.attend',$appointment) }}" data-confirm-message="¿Marcar esta cita como atendida?">@csrf @method('PATCH')<button class="button button-small">Atendida</button></form>@endif</td>
                     <td><form method="post" action="{{ route('appointments.destroy',$appointment) }}" data-confirm-message="¿Estás seguro de que deseas cancelar esta cita? También se eliminarán sus servicios.">@csrf @method('DELETE')<button class="button button-small button-danger">Cancelar</button></form></td>
                 </tr>
             @endforeach

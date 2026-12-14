@@ -4,7 +4,7 @@ document.addEventListener('submit', (event) => {
 
     const override = form.querySelector('input[name="_method"]')?.value?.toUpperCase();
     const method = override || form.method.toUpperCase();
-    if (method !== 'DELETE' && method !== 'PUT' && method !== 'PATCH') return;
+    if (method !== 'DELETE' && method !== 'PUT' && method !== 'PATCH' && !form.dataset.confirmMessage) return;
 
     const message = form.dataset.confirmMessage || (method === 'DELETE'
         ? '¿Estás seguro de que deseas eliminar este registro? Esta acción no se puede deshacer.'

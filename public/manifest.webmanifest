@@ -4,7 +4,7 @@
   "short_name": "Forja",
   "description": "Administra miembros, membresías y asistencias de tu gimnasio.",
   "lang": "es-MX",
-  "start_url": "/panel",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#101211",

@@ -6,6 +6,7 @@ use App\Models\Gym;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Services\MemberNotificationService;
 
 class NotificationController extends Controller
 {
@@ -37,5 +38,15 @@ class NotificationController extends Controller
         $this->gym($request)->notifications()->whereNull('read_at')->update(['read_at' => now()]);
 
         return redirect()->route('notifications.index')->with('status', 'Notificaciones marcadas como leídas.');
+    }
+
+    public function promote(Request $request, MemberNotificationService $service): RedirectResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'body' => ['required', 'string', 'max:1000'],
+        ]);
+        $count = $service->promote($request->user(), $data['title'], $data['body']);
+        return redirect()->route('notifications.index')->with('status', "Aviso enviado a {$count} cuenta(s) de miembro.");
     }
 }

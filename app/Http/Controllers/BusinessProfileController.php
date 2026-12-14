@@ -55,6 +55,9 @@ class BusinessProfileController extends Controller
             'services.*.price' => ['required', 'numeric', 'min:0', 'max:1000000'],
             'services.*.duration_minutes' => ['required', 'integer', 'min:5', 'max:480'],
             'opening_hours' => ['required', 'array', 'size:7'],
+            'points_per_visit' => ['required', 'integer', 'min:1', 'max:100'],
+            'reward_points_threshold' => ['required', 'integer', 'min:1', 'max:10000'],
+            'reward_description' => ['required', 'string', 'max:160'],
         ];
 
         foreach (self::DAYS as $day) {
@@ -106,6 +109,9 @@ class BusinessProfileController extends Controller
             'background_mode' => $data['background_mode'],
             'services' => $services,
             'opening_hours' => $hours,
+            'points_per_visit' => (int) $data['points_per_visit'],
+            'reward_points_threshold' => (int) $data['reward_points_threshold'],
+            'reward_description' => trim($data['reward_description']),
         ]);
 
         if ($gym->subscription_status === 'pending_selection') {

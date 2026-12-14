@@ -12,14 +12,25 @@ class FirebaseCloudMessagingService
 {
     public function sendToGym(Gym $gym, string $title, string $body, string $url, string $tag): int
     {
+        $ownerDevices = $gym->pushTokens()->whereHas('user', fn ($query) => $query->where('role', 'owner'))->get();
+        return $this->sendToDevices($ownerDevices, $title, $body, $url, $tag);
+    }
+
+    public function sendToUser(\App\Models\User $user, string $title, string $body, string $url, string $tag): int
+    {
+        return $this->sendToDevices($user->gymPushTokens()->get(), $title, $body, $url, $tag);
+    }
+
+    private function sendToDevices($devices, string $title, string $body, string $url, string $tag): int
+    {
         $credentials = $this->credentials();
-        if (!$credentials || !$gym->pushTokens()->exists()) return 0;
+        if (!$credentials || $devices->isEmpty()) return 0;
 
         $projectId = config('firebase.project_id') ?: ($credentials['project_id'] ?? null);
         if (!$projectId) return 0;
 
         $sent = 0;
-        foreach ($gym->pushTokens()->get() as $device) {
+        foreach ($devices as $device) {
             try {
                 $response = Http::acceptJson()->withToken($this->accessToken($credentials))
                     ->timeout(12)

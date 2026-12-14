@@ -23,6 +23,14 @@ php artisan serve
 
 Abre `http://127.0.0.1:8000` y registra un gimnasio desde la pantalla inicial. Los pagos se muestran como periodo de prueba y todavía no se procesan.
 
+## Portal para miembros
+
+El directorio público está en **/negocios**. El miembro elige su gimnasio para iniciar sesión; el servidor comprueba que su cuenta pertenece a ese tenant. Para crear cuenta, el dueño registra primero al miembro y, desde **Miembros**, pulsa **Dar acceso**. Comparte el gimnasio y el código de un solo uso que aparece en pantalla. El miembro usa el código para vincular su cuenta a ese registro; cada código solo se puede usar una vez.
+
+El portal del miembro muestra vigencia y nombre de membresía, asistencias, servicios, próximas citas, puntos y avisos. Por defecto suma un punto por visita; el gimnasio puede ajustar la cantidad, el umbral y el texto del beneficio en **Mi negocio**. El panel calcula los beneficios acumulados a partir de las asistencias. Las reservas se confirman al guardarlas, se validan contra los horarios del gimnasio y la disponibilidad del entrenador; los pagos se realizan directamente en el gimnasio. El miembro puede cancelar una cita futura y el dueño puede renovar la membresía.
+
+Para enviar notificaciones push, el miembro debe pulsar **Activar avisos** en su portal y aceptar el permiso. Se envían confirmaciones y cancelaciones de citas; el dueño también puede emitir promociones desde **Notificaciones**. Los recordatorios se programan para aproximadamente 24 horas antes. El archivo `ejecutar auto.bat` inicia el planificador local junto con Laravel; si ejecutas los comandos manualmente, deja corriendo `php artisan schedule:work` en otra terminal.
+
 ## Notificaciones push con Firebase
 
 El historial de avisos permanece en MySQL. Firebase Cloud Messaging envía avisos de pago pendiente al crear una cita y de membresía próxima a vencer cuando se abre el panel. Para recibirlos con la app cerrada, el navegador debe haber registrado el dispositivo y el servidor Laravel debe seguir encendido y ser accesible por HTTPS desde Internet. `localhost` sirve solo para probar en el mismo equipo.
@@ -38,6 +46,8 @@ Cada navegador/dispositivo se registra por separado. Usa **Desactivar en este di
 ## Primera versión
 
 - Registro e inicio/cierre de sesión para dueños.
+- Directorio de negocios para que los miembros encuentren y seleccionen su gimnasio; acceso cliente validado contra el tenant seleccionado.
+- Portal PWA para clientes con cuenta ligada mediante código de un solo uso.
 - Espacio independiente y datos segmentados por gimnasio.
 - Después del registro, selección de suscripción Básico, Fitness o Empresarial, con pago mensual o anual y 15% de descuento anual.
 - Límites de referencia: 5,000 miembros en Básico, 25,000 en Fitness y 100,000 en Empresarial.

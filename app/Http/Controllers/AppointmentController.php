@@ -21,7 +21,7 @@ class AppointmentController extends Controller
     {
         $gym = $this->gym($request);
         return view('appointments.index', [
-            'appointments' => $gym->appointments()->with(['member', 'services'])->orderBy('starts_at')->paginate(20),
+            'appointments' => $gym->appointments()->with(['member', 'services', 'employee'])->orderBy('starts_at')->paginate(20),
         ]);
     }
 
@@ -31,6 +31,7 @@ class AppointmentController extends Controller
         return view('appointments.form', [
             'members' => $gym->members()->orderBy('name')->get(),
             'services' => $gym->services ?? [],
+            'trainers' => $gym->employees()->where('type', 'trainer')->orderBy('name')->get(),
         ]);
     }
 
@@ -45,6 +46,7 @@ class AppointmentController extends Controller
             'start_time' => ['required', 'date_format:H:i'],
             'service_ids' => ['required', 'array', 'min:1', 'max:20'],
             'service_ids.*' => ['required', 'integer', Rule::in($serviceKeys)],
+            'employee_id' => ['nullable', 'integer', Rule::exists('employees', 'id')->where(fn ($query) => $query->where('gym_id', $gym->id)->where('type', 'trainer'))],
         ], [
             'service_ids.required' => 'Selecciona al menos un servicio para la cita.',
             'service_ids.min' => 'Selecciona al menos un servicio para la cita.',
@@ -63,18 +65,20 @@ class AppointmentController extends Controller
         }
         $endsAt = $startsAt->copy()->addMinutes($duration);
 
-        $hasConflict = $gym->appointments()
-            ->where('member_id', $data['member_id'])
-            ->where('starts_at', '<', $endsAt)
-            ->where('ends_at', '>', $startsAt)
-            ->exists();
-        if ($hasConflict) {
-            throw ValidationException::withMessages(['start_time' => 'Este miembro ya tiene una cita en ese horario.']);
-        }
-
         $appointment = DB::transaction(function () use ($gym, $data, $selectedServices, $startsAt, $endsAt, $total) {
+            \App\Models\Member::whereKey($data['member_id'])->lockForUpdate()->firstOrFail();
+            $hasMemberConflict = $gym->appointments()->where('member_id', $data['member_id'])->where('status', 'scheduled')
+                ->where('starts_at', '<', $endsAt)->where('ends_at', '>', $startsAt)->exists();
+            if ($hasMemberConflict) throw ValidationException::withMessages(['start_time' => 'Este miembro ya tiene una cita en ese horario.']);
+            if (! empty($data['employee_id'])) {
+                $trainer = $gym->employees()->where('type', 'trainer')->lockForUpdate()->findOrFail($data['employee_id']);
+                if ($trainer->appointments()->where('status', 'scheduled')->where('starts_at', '<', $endsAt)->where('ends_at', '>', $startsAt)->exists()) {
+                    throw ValidationException::withMessages(['employee_id' => 'El entrenador ya tiene una cita en ese horario.']);
+                }
+            }
             $appointment = $gym->appointments()->create([
                 'member_id' => $data['member_id'],
+                'employee_id' => $data['employee_id'] ?? null,
                 'starts_at' => $startsAt,
                 'ends_at' => $endsAt,
                 'total_cost' => $total,
@@ -98,11 +102,22 @@ class AppointmentController extends Controller
             ->with('status', 'Cita registrada correctamente.');
     }
 
-    public function destroy(Request $request, int $appointment): RedirectResponse
+    public function destroy(Request $request, int $appointment, \App\Services\MemberNotificationService $notifications): RedirectResponse
     {
-        $record = $this->gym($request)->appointments()->findOrFail($appointment);
+        $record = $this->gym($request)->appointments()->with('member.user')->findOrFail($appointment);
+        if ($record->member->user) {
+            $notifications->send($record->member, 'appointment_cancelled', 'Cita cancelada', 'El gimnasio canceló tu cita del '.$record->starts_at->format('d/m/Y').' a las '.$record->starts_at->format('H:i').'.', '/cliente', 'appointment-owner-cancelled:'.$record->id, $record);
+        }
         $record->delete();
 
         return redirect()->route('appointments.index')->with('status', 'La cita y sus servicios fueron cancelados.');
+    }
+
+    public function markAttended(Request $request, int $appointment): RedirectResponse
+    {
+        $record = $this->gym($request)->appointments()->findOrFail($appointment);
+        abort_unless($record->status === 'scheduled', 422, 'Solo puedes cerrar una cita agendada.');
+        $record->update(['status' => 'attended']);
+        return redirect()->route('appointments.index')->with('status', 'La cita quedó marcada como atendida.');
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -19,6 +21,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'gym_id',
+        'member_id',
         'name',
         'email',
         'role',
@@ -52,4 +55,11 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Gym::class);
     }
+
+    public function member()
+    {
+        return $this->belongsTo(Member::class);
+    }
+
+    public function gymPushTokens(): HasMany { return $this->hasMany(GymPushToken::class); }
 }

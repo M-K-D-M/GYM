@@ -10,7 +10,7 @@ class Gym extends Model
     protected $fillable = [
         'name', 'slug', 'address', 'phone', 'subscription_plan', 'billing_period', 'subscription_amount', 'subscription_status',
         'logo_path', 'brand_primary', 'brand_accent', 'brand_sidebar', 'brand_background', 'brand_background_secondary', 'background_mode',
-        'services', 'opening_hours',
+        'services', 'opening_hours', 'points_per_visit', 'reward_points_threshold', 'reward_description',
     ];
 
     protected function casts(): array

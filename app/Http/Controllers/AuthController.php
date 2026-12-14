@@ -15,8 +15,23 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function loginForm(): View { return view('auth.login'); }
-    public function registerForm(): View { return view('auth.register'); }
+    public function loginForm(): View
+    {
+        return view('auth.login', [
+            'authTab' => request()->query('tipo') === 'cliente' ? 'client' : 'owner',
+            'clientGyms' => Gym::query()->whereHas('members.user')->orderBy('name')->get(['id', 'name', 'slug']),
+            'selectedGym' => request()->query('negocio', old('gym_slug')),
+        ]);
+    }
+
+    public function registerForm(): View
+    {
+        return view('auth.register', [
+            'authTab' => request()->query('tipo') === 'cliente' ? 'client' : 'owner',
+            'clientGyms' => Gym::query()->whereHas('members', fn ($query) => $query->whereNotNull('portal_code_hash'))->orderBy('name')->get(['id', 'name', 'slug']),
+            'selectedGym' => request()->query('negocio', old('gym_slug')),
+        ]);
+    }
 
     public function register(Request $request): RedirectResponse
     {
@@ -51,18 +66,35 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('business.profile.edit')->with('status', 'Tu cuenta está lista. Ahora personaliza la imagen y los servicios de tu negocio.');
+        return redirect()->route('subscription.choose')->with('status', 'Cuenta creada. Elige un plan para continuar con la configuración del gimnasio.');
     }
 
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string']]);
+        $data = $request->validate([
+            'account_type' => ['required', 'in:owner,client'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+            'gym_slug' => ['required_if:account_type,client', 'nullable', 'string', 'exists:gyms,slug'],
+        ]);
+        $credentials = ['email' => $data['email'], 'password' => $data['password']];
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages(['email' => 'Los datos de acceso no son correctos.']);
         }
 
+        if (Auth::user()->role !== $data['account_type']) {
+            Auth::logout();
+            throw ValidationException::withMessages(['email' => 'El correo o la contraseña no corresponden a esta pestaña.']);
+        }
+
+        if ($data['account_type'] === 'client' && Auth::user()->gym?->slug !== $data['gym_slug']) {
+            Auth::logout();
+            throw ValidationException::withMessages(['gym_slug' => 'La cuenta no pertenece al negocio seleccionado.']);
+        }
+
         $request->session()->regenerate();
 
+        if (Auth::user()->role === 'client') return redirect()->route('client.dashboard');
         return redirect()->intended(route('dashboard'));
     }
 

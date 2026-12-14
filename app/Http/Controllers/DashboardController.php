@@ -47,7 +47,7 @@ class DashboardController extends Controller
             'recentCheckIns' => $gym->checkIns()->with('member')->latest('checked_in_at')->take(6)->get(),
             'plans' => $gym->plans()->withCount('members')->orderBy('price')->get(),
             'trainers' => $gym->employees()->where('type', 'trainer')->withCount('assignedMembers')->with(['assignedMembers' => fn ($query) => $query->select('id', 'name', 'trainer_id')->orderBy('name')->limit(5)])->orderBy('name')->get(),
-            'todayAppointments' => $gym->appointments()->with(['member', 'services'])->whereDate('starts_at', $today)->orderBy('starts_at')->get(),
+            'todayAppointments' => $gym->appointments()->with(['member', 'services', 'employee'])->where('status', 'scheduled')->whereDate('starts_at', $today)->orderBy('starts_at')->get(),
         ]);
     }
 

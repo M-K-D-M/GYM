@@ -8,6 +8,7 @@
         <form method="post" action="{{ route('notifications.read-all') }}">@csrf<button class="button">Marcar todas como leídas</button></form>
     @endif
 </header>
+<section class="panel"><div class="panel-head"><h2>Enviar aviso a miembros</h2></div><p class="form-note">El aviso aparece en el portal de miembros y se envía por push a quienes hayan activado notificaciones.</p><form method="post" action="{{ route('notifications.promote') }}" class="form-grid">@csrf<label>Título<input name="title" maxlength="120" placeholder="Ej. Semana de inscripción" required></label><label class="field-wide">Mensaje<textarea name="body" rows="3" maxlength="1000" required></textarea></label><div class="field-wide form-actions"><button class="button button-primary">Enviar aviso</button></div></form></section>
 <div class="notification-list">
     @forelse($notifications as $notification)
         <article class="panel notification-card {{ $notification->read_at ? '' : 'notification-unread' }}">

@@ -12,4 +12,5 @@ class Employee extends Model
 
     public function gym(): BelongsTo { return $this->belongsTo(Gym::class); }
     public function assignedMembers(): HasMany { return $this->hasMany(Member::class, 'trainer_id'); }
+    public function appointments(): HasMany { return $this->hasMany(Appointment::class); }
 }

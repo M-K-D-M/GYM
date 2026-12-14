@@ -44,6 +44,6 @@ class SubscriptionController extends Controller
             'subscription_status' => 'pending',
         ]);
 
-        return redirect()->route('subscription')->with('status', 'Plan guardado. Este entorno todavía no procesa cargos.');
+        return redirect()->route('business.profile.edit')->with('status', 'Plan guardado. Elige el método de pago con el gimnasio; este prototipo no procesa cargos.');
     }
 }
