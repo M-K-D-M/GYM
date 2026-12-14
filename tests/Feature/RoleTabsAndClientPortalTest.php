@@ -233,6 +233,34 @@ class RoleTabsAndClientPortalTest extends TestCase
         }
     }
 
+    public function test_owner_unread_notification_counter_refresh_endpoint_is_tenant_scoped(): void
+    {
+        [$owner, $client] = $this->ownerAndClient('notification-counter');
+        $notice = $owner->gym->notifications()->create([
+            'type' => 'pending_payment',
+            'title' => 'Pago pendiente',
+            'body' => 'Una cita espera pago.',
+            'url' => '/citas',
+            'dedupe_key' => 'counter-notice',
+        ]);
+        $otherGym = $this->gym('other-counter-gym');
+        $otherGym->notifications()->create([
+            'type' => 'pending_payment',
+            'title' => 'Otro pago pendiente',
+            'body' => 'No debe aparecer en este contador.',
+            'url' => '/citas',
+            'dedupe_key' => 'other-counter-notice',
+        ]);
+
+        $this->actingAs($owner)->getJson(route('notifications.unread-count'))
+            ->assertOk()->assertJsonPath('count', 1);
+        $this->actingAs($client)->getJson(route('notifications.unread-count'))->assertForbidden();
+
+        $notice->update(['read_at' => now()]);
+        $this->actingAs($owner)->getJson(route('notifications.unread-count'))
+            ->assertOk()->assertJsonPath('count', 0);
+    }
+
     private function ownerAndClient(string $slug): array
     {
         $gym = $this->gym($slug);

@@ -65,7 +65,7 @@
         <div class="topbar"><div>{{ auth()->user()->gym?->name }} <span>/ @yield('section', 'Mi cuenta')</span></div><time>{{ now()->locale('es_MX')->translatedFormat('l, j \d\e F \d\e Y') }}</time></div>
         @else
         @php($unreadNotificationCount = $businessProfile?->notifications()->whereNull('read_at')->count() ?? 0)
-        <div class="topbar"><div>{{ auth()->user()->gym?->name }} <span>/ @yield('section', 'Inicio')</span></div><div class="topbar-actions"><a class="topbar-notifications" href="{{ route('notifications.index') }}" aria-label="Notificaciones">🔔 Notificaciones @if($unreadNotificationCount > 0)<span class="notification-badge">{{ $unreadNotificationCount }}</span>@endif</a><time>{{ now()->locale('es_MX')->translatedFormat('l, j \d\e F \d\e Y') }}</time></div></div>
+        <div class="topbar"><div>{{ auth()->user()->gym?->name }} <span>/ @yield('section', 'Inicio')</span></div><div class="topbar-actions"><a class="topbar-notifications" href="{{ route('notifications.index') }}" aria-label="Notificaciones" data-notification-count-url="{{ route('notifications.unread-count') }}">🔔 Notificaciones <span class="notification-badge" data-notification-count @if($unreadNotificationCount === 0) hidden @endif>{{ $unreadNotificationCount }}</span></a><time>{{ now()->locale('es_MX')->translatedFormat('l, j \d\e F \d\e Y') }}</time></div></div>
         @endif
         @endauth
         @if (session('status'))<div class="flash">{{ session('status') }}</div>@endif
@@ -83,5 +83,8 @@
 <script src="https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.js.iife.js" defer></script>
 <script src="/js/driver-tour.js?v=5" defer></script>
 @endif
+@auth
+    @if(auth()->user()->role === 'owner')<script src="/js/notification-badge.js?v=1" defer></script>@endif
+@endauth
 </body>
 </html>

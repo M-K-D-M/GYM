@@ -52,6 +52,7 @@ Route::middleware(['auth', 'gym.owner', 'subscription.selected'])->group(functio
     Route::delete('/citas/{appointment}', [AppointmentController::class, 'destroy'])->name('appointments.destroy');
     Route::patch('/citas/{appointment}/atendida', [AppointmentController::class, 'markAttended'])->name('appointments.attend');
     Route::get('/notificaciones', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notificaciones/contador', [NotificationController::class, 'unreadCount'])->name('notifications.unread-count');
     Route::post('/notificaciones/promocion', [NotificationController::class, 'promote'])->name('notifications.promote');
     Route::post('/notificaciones/leidas', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
     Route::post('/notificaciones/{notification}/leida', [NotificationController::class, 'markRead'])->name('notifications.read');

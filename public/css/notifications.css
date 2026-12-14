@@ -30,6 +30,10 @@
     font-weight: 700;
 }
 
+.notification-badge[hidden] {
+    display: none;
+}
+
 .notification-list {
     display: grid;
     gap: 12px;

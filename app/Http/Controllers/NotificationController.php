@@ -25,6 +25,13 @@ class NotificationController extends Controller
         ]);
     }
 
+    public function unreadCount(Request $request)
+    {
+        return response()->json([
+            'count' => $this->gym($request)->notifications()->whereNull('read_at')->count(),
+        ]);
+    }
+
     public function markRead(Request $request, int $notification): RedirectResponse
     {
         $record = $this->gym($request)->notifications()->findOrFail($notification);
