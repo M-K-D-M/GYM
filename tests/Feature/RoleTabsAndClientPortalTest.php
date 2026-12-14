@@ -6,6 +6,7 @@ use App\Models\Gym;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -183,6 +184,53 @@ class RoleTabsAndClientPortalTest extends TestCase
             'appointment_id' => $appointment->id,
             'type' => 'appointment_reminder',
         ]);
+    }
+
+    public function test_member_promotion_sends_visible_firebase_webpush_to_the_members_device(): void
+    {
+        [$owner, $client] = $this->ownerAndClient('member-ios-push');
+        $deviceToken = 'forja-fcm-test-member-device-token';
+        $client->gymPushTokens()->create([
+            'gym_id' => $client->gym_id,
+            'token' => $deviceToken,
+            'token_hash' => hash('sha256', $deviceToken),
+        ]);
+
+        $credentialsPath = tempnam(sys_get_temp_dir(), 'forja-fcm-test-');
+        file_put_contents($credentialsPath, json_encode([
+            'project_id' => 'forja-push-test',
+            'client_email' => 'firebase-test@example.test',
+            'private_key' => 'test-only-placeholder',
+        ], JSON_THROW_ON_ERROR));
+
+        try {
+            config(['firebase.credentials' => $credentialsPath, 'firebase.project_id' => 'forja-push-test']);
+            Cache::put('firebase-fcm-access-token-'.sha1('firebase-test@example.test'), 'fake-firebase-access-token', now()->addMinutes(30));
+            Http::fake([
+                'https://oauth2.googleapis.com/token' => Http::response(['access_token' => 'fake-firebase-access-token'], 200),
+                'https://fcm.googleapis.com/*' => Http::response(['name' => 'projects/forja-push-test/messages/1'], 200),
+            ]);
+
+            $this->actingAs($owner)->post(route('notifications.promote'), [
+                'title' => 'Aviso para iPhone',
+                'body' => 'Promoción de prueba',
+            ])->assertRedirect(route('notifications.index'));
+
+            $this->assertDatabaseHas('member_notifications', [
+                'member_id' => $client->member_id,
+                'type' => 'promotion',
+            ]);
+            $this->assertNotNull($client->member->portalNotifications()->firstOrFail()->fresh()->push_sent_at);
+            Http::assertSent(fn (\Illuminate\Http\Client\Request $request) =>
+                str_contains($request->url(), '/messages:send')
+                && $request['message']['token'] === $deviceToken
+                && $request['message']['notification']['title'] === 'Aviso para iPhone'
+                && $request['message']['webpush']['notification']['data']['url'] === url('/cliente')
+            );
+        } finally {
+            @unlink($credentialsPath);
+            Cache::forget('firebase-fcm-access-token-'.sha1('firebase-test@example.test'));
+        }
     }
 
     private function ownerAndClient(string $slug): array

@@ -37,6 +37,10 @@ class FirebaseCloudMessagingService
                     ->post('https://fcm.googleapis.com/v1/projects/'.rawurlencode($projectId).'/messages:send', [
                         'message' => [
                             'token' => $device->token,
+                            'notification' => [
+                                'title' => $title,
+                                'body' => $body,
+                            ],
                             'data' => [
                                 'title' => $title,
                                 'body' => $body,
@@ -44,7 +48,18 @@ class FirebaseCloudMessagingService
                                 'tag' => $tag,
                                 'icon' => url('/icons/forja-192.png'),
                             ],
-                            'webpush' => ['headers' => ['Urgency' => 'high']],
+                            'webpush' => [
+                                'headers' => ['Urgency' => 'high'],
+                                'notification' => [
+                                    'title' => $title,
+                                    'body' => $body,
+                                    'icon' => url('/icons/forja-192.png'),
+                                    'badge' => url('/icons/forja-192.png'),
+                                    'tag' => $tag,
+                                    'data' => ['url' => url($url)],
+                                ],
+                                'fcm_options' => ['link' => url($url)],
+                            ],
                         ],
                     ]);
 

@@ -1,6 +1,17 @@
+// Register the click handler before Firebase Messaging installs its own handlers.
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const data = event.notification.data || {};
+    const target = new URL(data.url || data.FCM_MSG?.data?.url || '/cliente', self.location.origin).href;
+    event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+        const client = clients.find((item) => item.url === target);
+        return client ? client.focus() : self.clients.openWindow(target);
+    }));
+});
+
 importScripts('/firebase-config.js');
 
-const CACHE = 'forja-pwa-v5';
+const CACHE = 'forja-pwa-v6';
 const SHELL = ['/offline.html', '/icons/forja.svg', '/icons/forja-192.png', '/icons/forja-512.png', '/manifest.webmanifest'];
 
 if (self.FORJA_FIREBASE_CONFIG?.apiKey && !self.FORJA_FIREBASE_CONFIG.apiKey.startsWith('REEMPLAZAR_')) {
@@ -10,6 +21,9 @@ if (self.FORJA_FIREBASE_CONFIG?.apiKey && !self.FORJA_FIREBASE_CONFIG.apiKey.sta
         firebase.initializeApp(self.FORJA_FIREBASE_CONFIG);
         const messaging = firebase.messaging();
         messaging.onBackgroundMessage((payload) => {
+            // FCM automatically displays messages with a notification payload.
+            // Only data-only messages need this fallback display path.
+            if (payload.notification) return;
             const data = payload.data || {};
             self.registration.showNotification(data.title || 'Aviso de Forja', {
                 body: data.body || '',
@@ -43,13 +57,4 @@ self.addEventListener('fetch', (event) => {
     if (SHELL.some((path) => new URL(event.request.url).pathname === path)) {
         event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
     }
-});
-
-self.addEventListener('notificationclick', (event) => {
-    event.notification.close();
-    const target = new URL(event.notification.data?.url || '/panel', self.location.origin).href;
-    event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-        const client = clients.find((item) => item.url === target);
-        return client ? client.focus() : self.clients.openWindow(target);
-    }));
 });

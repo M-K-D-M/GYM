@@ -61,6 +61,10 @@ if (enableButton && disableButton && registrationData) {
         try {
             if (!configured()) throw new Error('Falta completar public/firebase-config.js con los datos de tu aplicación web de Firebase.');
             if (!('Notification' in window) || !('serviceWorker' in navigator)) throw new Error('Este navegador no admite notificaciones push.');
+            const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+                || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isInstalledPwa = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+            if (isIos && !isInstalledPwa) throw new Error('En iPhone, agrega Forja a la pantalla de inicio y abre la app desde su icono antes de activar los avisos.');
             let permission = Notification.permission;
             if (permission === 'default') permission = await Notification.requestPermission();
             if (permission !== 'granted') throw new Error('Permite las notificaciones para este sitio en la configuración del navegador.');
