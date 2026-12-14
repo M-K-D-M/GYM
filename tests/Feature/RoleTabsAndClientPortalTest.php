@@ -157,6 +157,61 @@ class RoleTabsAndClientPortalTest extends TestCase
         $this->assertDatabaseHas('member_notifications', ['member_id' => $client->member_id, 'type' => 'appointment_cancelled']);
     }
 
+    public function test_member_booking_sends_a_new_appointment_push_to_the_registered_owner_device(): void
+    {
+        [$owner, $client] = $this->ownerAndClient('owner-appointment-push');
+        $gym = $owner->gym;
+        $gym->update([
+            'services' => [['name' => 'Evaluación física', 'duration_minutes' => 45, 'price' => 250]],
+            'opening_hours' => collect(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'])
+                ->mapWithKeys(fn ($day) => [$day => ['closed' => false, 'opens_at' => '00:00', 'closes_at' => '23:59']])->all(),
+        ]);
+
+        $deviceToken = 'forja-fcm-test-owner-pwa-device-token';
+        $owner->gymPushTokens()->create([
+            'gym_id' => $owner->gym_id,
+            'token' => $deviceToken,
+            'token_hash' => hash('sha256', $deviceToken),
+        ]);
+
+        $credentialsPath = tempnam(sys_get_temp_dir(), 'forja-owner-push-test-');
+        file_put_contents($credentialsPath, json_encode([
+            'project_id' => 'forja-owner-push-test',
+            'client_email' => 'owner-push-test@example.test',
+            'private_key' => 'test-only-placeholder',
+        ], JSON_THROW_ON_ERROR));
+
+        try {
+            config(['firebase.credentials' => $credentialsPath, 'firebase.project_id' => 'forja-owner-push-test']);
+            Cache::put('firebase-fcm-access-token-'.sha1('owner-push-test@example.test'), 'fake-owner-access-token', now()->addMinutes(30));
+            Http::fake([
+                'https://oauth2.googleapis.com/token' => Http::response(['access_token' => 'fake-owner-access-token'], 200),
+                'https://fcm.googleapis.com/*' => Http::response(['name' => 'projects/forja-owner-push-test/messages/1'], 200),
+            ]);
+
+            $this->actingAs($client)->post(route('client.booking.store'), [
+                'service_id' => 0,
+                'appointment_date' => today()->addDay()->toDateString(),
+                'start_time' => '10:00',
+            ])->assertRedirect(route('client.dashboard'));
+
+            $this->assertDatabaseHas('gym_notifications', [
+                'gym_id' => $gym->id,
+                'type' => 'pending_payment',
+                'title' => 'Nueva cita agendada',
+            ]);
+            Http::assertSent(fn (\Illuminate\Http\Client\Request $request) =>
+                str_contains($request->url(), '/messages:send')
+                && $request['message']['token'] === $deviceToken
+                && $request['message']['notification']['title'] === 'Nueva cita agendada'
+                && str_contains($request['message']['notification']['body'], $client->name)
+            );
+        } finally {
+            @unlink($credentialsPath);
+            Cache::forget('firebase-fcm-access-token-'.sha1('owner-push-test@example.test'));
+        }
+    }
+
     public function test_owner_promotion_and_scheduled_appointment_reminder_create_member_notices(): void
     {
         Http::fake();

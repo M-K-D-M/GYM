@@ -19,8 +19,8 @@ class GymNotificationService
             ['dedupe_key' => 'appointment-pending-payment:'.$appointment->id],
             [
                 'type' => 'pending_payment',
-                'title' => 'Pago pendiente',
-                'body' => 'La cita de '.$appointment->member->name.' por $'.number_format((float) $appointment->total_cost, 2).' está pendiente para el '.$startsAt->format('d/m/Y').' a las '.$startsAt->format('H:i').'.',
+                'title' => 'Nueva cita agendada',
+                'body' => $appointment->member->name.' agendó una cita por $'.number_format((float) $appointment->total_cost, 2).' para el '.$startsAt->format('d/m/Y').' a las '.$startsAt->format('H:i').'. El pago está pendiente.',
                 'url' => '/citas',
             ],
         );
