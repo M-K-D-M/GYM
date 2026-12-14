@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="/css/member-injuries.css?v=5">
     <link rel="stylesheet" href="/css/appointments.css?v=5">
     <link rel="stylesheet" href="/css/routines.css?v=5">
-    <link rel="stylesheet" href="/css/notifications.css?v=6">
+    <link rel="stylesheet" href="/css/notifications.css?v=afbc6d3c">
     <link rel="stylesheet" href="/css/client-portal.css?v=7">
     @if(request()->routeIs('dashboard'))
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.css">
