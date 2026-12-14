@@ -62,7 +62,7 @@
     <main class="main">
         @auth
         @if(auth()->user()->role === 'client')
-        <div class="topbar"><div>{{ auth()->user()->gym?->name }} <span>/ @yield('section', 'Mi cuenta')</span></div><time>{{ now()->locale('es_MX')->translatedFormat('l, j \d\e F \d\e Y') }}</time></div>
+        <div class="topbar"><div>{{ auth()->user()->gym?->name }} <span>/ @yield('section', 'Mi cuenta')</span></div><div class="client-topbar-actions"><time>{{ now()->locale('es_MX')->translatedFormat('l, j \d\e F \d\e Y') }}</time><form class="topbar-logout" method="post" action="{{ route('logout') }}">@csrf<button class="button button-small">Cerrar sesión</button></form></div></div>
         @else
         @php($unreadNotificationCount = $businessProfile?->notifications()->whereNull('read_at')->count() ?? 0)
         <div class="topbar"><div>{{ auth()->user()->gym?->name }} <span>/ @yield('section', 'Inicio')</span></div><div class="topbar-actions"><a class="topbar-notifications" href="{{ route('notifications.index') }}" aria-label="Notificaciones" data-notification-count-url="{{ route('notifications.unread-count') }}">🔔 Notificaciones <span class="notification-badge" data-notification-count @if($unreadNotificationCount === 0) hidden @endif>{{ $unreadNotificationCount }}</span></a><time>{{ now()->locale('es_MX')->translatedFormat('l, j \d\e F \d\e Y') }}</time></div></div>

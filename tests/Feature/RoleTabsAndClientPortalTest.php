@@ -113,7 +113,7 @@ class RoleTabsAndClientPortalTest extends TestCase
         $this->assertSame($member->id, $client->member_id);
         $this->assertDatabaseHas('members', ['id' => $member->id, 'portal_code_hash' => null]);
 
-        $this->get(route('client.dashboard'))->assertOk()->assertSee('Member Demo');
+        $this->get(route('client.dashboard'))->assertOk()->assertSee('Member Demo')->assertSee('Cerrar sesión');
         $this->get(route('members.index'))->assertForbidden();
         $this->post(route('logout'));
         $this->post(route('client.register'), [
