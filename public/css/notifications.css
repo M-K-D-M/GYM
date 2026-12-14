@@ -116,3 +116,4 @@
         display: none;
     }
 }
+.notification-compose .form-grid{min-width:0}.notification-compose .form-grid>label{display:grid;min-width:0;gap:7px;color:#c8d2c9;font-size:11px}.notification-compose input,.notification-compose textarea{width:100%;min-width:0;max-width:100%;padding:11px 12px;background:#101511;border:1px solid var(--line);border-radius:8px;color:#f0f4ef;font-size:12px;outline:none}.notification-compose textarea{min-height:100px;resize:vertical}.notification-compose input:focus,.notification-compose textarea:focus{border-color:#9dce5b}
