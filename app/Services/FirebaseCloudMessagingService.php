@@ -56,6 +56,7 @@ class FirebaseCloudMessagingService
                                     'icon' => url('/icons/forja-192.png'),
                                     'badge' => url('/icons/forja-192.png'),
                                     'tag' => $tag,
+                                    'requireInteraction' => true,
                                     'data' => ['url' => url($url)],
                                 ],
                                 'fcm_options' => ['link' => url($url)],

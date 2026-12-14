@@ -31,6 +31,7 @@ const attachForegroundListener = (messaging) => {
             icon: data.icon || '/icons/forja-192.png',
             badge: '/icons/forja-192.png',
             tag: data.tag || 'forja-push',
+            requireInteraction: true,
             data: { url: data.url || '/panel' },
         });
     });

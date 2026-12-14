@@ -11,7 +11,7 @@ self.addEventListener('notificationclick', (event) => {
 
 importScripts('/firebase-config.js');
 
-const CACHE = 'forja-pwa-v6';
+const CACHE = 'forja-pwa-v7';
 const SHELL = ['/offline.html', '/icons/forja.svg', '/icons/forja-192.png', '/icons/forja-512.png', '/manifest.webmanifest'];
 
 if (self.FORJA_FIREBASE_CONFIG?.apiKey && !self.FORJA_FIREBASE_CONFIG.apiKey.startsWith('REEMPLAZAR_')) {
@@ -30,6 +30,7 @@ if (self.FORJA_FIREBASE_CONFIG?.apiKey && !self.FORJA_FIREBASE_CONFIG.apiKey.sta
                 icon: data.icon || '/icons/forja-192.png',
                 badge: '/icons/forja-192.png',
                 tag: data.tag || 'forja-push',
+                requireInteraction: true,
                 data: { url: data.url || '/panel' },
             });
         });
