@@ -23,6 +23,7 @@ class ClientPortalController extends Controller
         $member = $this->member($request);
 
         return view('client.routines', [
+            'member' => $member,
             'gymRoutines' => $member->gym->routines()->whereNull('member_id')->latest()->get(),
             'myRoutines' => $member->routines()->latest()->get(),
         ]);
