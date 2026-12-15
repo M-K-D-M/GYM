@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="/css/appointments.css?v=5">
     <link rel="stylesheet" href="/css/routines.css?v=5">
     <link rel="stylesheet" href="/css/notifications.css?v=afbc6d3c">
-    <link rel="stylesheet" href="/css/client-portal.css?v=7">
+    <link rel="stylesheet" href="/css/client-portal.css?v=8">
     @if(request()->routeIs('dashboard'))
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.css">
         <link rel="stylesheet" href="/css/driver-tour.css?v=5">
@@ -36,6 +36,7 @@
         <nav class="nav nav-client">
             <a class="{{ request()->routeIs('client.dashboard') ? 'active' : '' }}" href="{{ route('client.dashboard') }}"><i>⌂</i>Inicio</a>
             <a class="{{ request()->routeIs('client.booking.*') ? 'active' : '' }}" href="{{ route('client.booking.create') }}"><i>◷</i>Reservar</a>
+            <a class="{{ request()->routeIs('client.routines.*') ? 'active' : '' }}" href="{{ route('client.routines.index') }}"><i>↗</i>Rutinas</a>
             <a href="{{ route('client.dashboard') }}#membresia"><i>◇</i>Membresía</a>
             <a href="{{ route('client.dashboard') }}#asistencias"><i>✓</i>Asistencias</a>
             <a href="{{ route('client.dashboard') }}#avisos"><i>♢</i>Avisos</a>

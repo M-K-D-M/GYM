@@ -65,6 +65,7 @@ Route::middleware(['auth', 'gym.owner', 'subscription.selected'])->group(functio
 
 Route::middleware(['auth', 'gym.client'])->prefix('cliente')->name('client.')->group(function () {
     Route::get('/', [ClientPortalController::class, 'dashboard'])->name('dashboard');
+    Route::get('/rutinas', [ClientPortalController::class, 'routines'])->name('routines.index');
     Route::get('/reservar', [ClientPortalController::class, 'create'])->name('booking.create');
     Route::get('/entrenadores-disponibles', [ClientPortalController::class, 'availableTrainers'])->name('booking.trainers');
     Route::post('/reservar', [ClientPortalController::class, 'store'])->middleware('throttle:10,1')->name('booking.store');

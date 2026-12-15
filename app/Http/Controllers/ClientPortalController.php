@@ -18,6 +18,16 @@ use Illuminate\View\View;
 
 class ClientPortalController extends Controller
 {
+    public function routines(Request $request): View
+    {
+        $member = $this->member($request);
+
+        return view('client.routines', [
+            'gymRoutines' => $member->gym->routines()->whereNull('member_id')->latest()->get(),
+            'myRoutines' => $member->routines()->latest()->get(),
+        ]);
+    }
+
     public function dashboard(Request $request): View
     {
         $member = $this->member($request);
